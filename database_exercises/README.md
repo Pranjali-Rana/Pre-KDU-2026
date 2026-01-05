@@ -243,3 +243,26 @@ Pranjali Rana
 B.Tech – Mathematics & Computing  
 NIT Hamirpur
 
+
+Pre-KDU-Assesment 
+<!-- 
+-- REQ A
+-- Get a list of all content titles that belong to the 'Documentaries'
+-- category, was released in 2024 and has a rating higher than 8.0. We need the Title and the
+-- Category Name in the final report -->
+
+SELECT con.title,cat.category_name FROM content con JOIN category cat
+ON con.category_id=cat.category_id
+ WHERE cat.category_name="Documentaries" AND con.release_year=2014 AND con.rating>8.0;
+select * from content;
+
+-- Request B (Success Score Analysis): "We don't just want to know Views or Ratings
+-- separately. We need a combined 'Success Score' for our dashboard."
+-- ● Write a query that returns the Title and a new column named success_score.
+-- ○ success_score = rating + views_in_millions
+-- ● Only show results where this calculated success_score is greater than 100.
+
+SELECT con.title,con.rating+con.views_in_millions as score
+ FROM content con JOIN category cat 
+ON con.category_id = cat.category_id
+WHERE con.rating+con.views_in_millions>100;
