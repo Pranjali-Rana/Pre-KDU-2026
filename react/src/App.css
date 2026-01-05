@@ -1,0 +1,95 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #4b2e83, #1b2a6d);
+}
+
+.app {
+  max-width: 500px;
+  margin: 40px auto;
+  color: white;
+}
+
+.subtitle {
+  text-align: center;
+  opacity: 0.8;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.12);
+  padding: 20px;
+  border-radius: 12px;
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+  margin-bottom: 5px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+}
+
+.add-btn {
+  margin-top: 15px;
+  width: 100%;
+  padding: 12px;
+  background: #f5c842;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.search-box {
+  margin-top: 20px;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 15px 0;
+}
+
+.clear-btn {
+  background: none;
+  border: none;
+  color: #ff6b6b;
+  cursor: pointer;
+}
+
+.movie-card {
+  background: rgba(255, 255, 255, 0.12);
+  padding: 15px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.stars {
+  color: gold;
+}
+
+.delete-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  color: white;
+}
+
+.empty {
+  text-align: center;
+  opacity: 0.8;
+  margin-top: 20px;
+}
