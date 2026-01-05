@@ -1,124 +1,94 @@
-import { useState } from "react";
-import "./App.css";
+import { useState } from 'react';
+import { Routes, Route, useNavigate, useParams } from 'react-router-dom';
+import './App.css';
 
-function App() {
-  const [movieName, setMovieName] = useState("");
-  const [rating, setRating] = useState(5);
-  const [movies, setMovies] = useState([]);
-  const [search, setSearch] = useState("");
+const NowPlaying = () => {
+  const { title } = useParams();
+  return (
+    <div>
+      <h1>Now Playing: {decodeURIComponent(title)}</h1>
+    </div>
+  );
+};
 
-  const addMovie = () => {
-    if (movieName.trim() === "") {
-      alert("Movie name cannot be empty!");
-      return;
-    }
+const PremiumRentals = () => {
+  const navigate = useNavigate();
+  const moviesData = [
+    { title: 'Movie A' },
+    { title: 'Movie B' },
+    { title: 'Movie C' }
+  ];
 
-    setMovies([
-      ...movies,
-      {
-        id: Date.now(),
-        name: movieName,
-        rating: rating,
-      },
-    ]);
-
-    setMovieName("");
-    setRating(5);
-  };
-
-  const deleteMovie = (id) => {
-    setMovies(movies.filter((movie) => movie.id !== id));
-  };
-
-  const clearAll = () => {
-    setMovies([]);
-  };
-
-  const filteredMovies = movies.filter((movie) =>
-    movie.name.toLowerCase().includes(search.toLowerCase())
+  const [movies, setMovies] = useState(
+    moviesData.map(m => ({
+      ...m,
+      timeLeft: 10,
+      isRunning: false,
+      showWatchNow: false,
+      intervalId: null
+    }))
   );
 
+  const startCountdown = (index) => {
+    const newIntervalId = setInterval(() => {
+      setMovies(prev => prev.map((m, i) => {
+        if (i === index) {
+          if (m.timeLeft > 1) {
+            return { ...m, timeLeft: m.timeLeft - 1 };
+          } else {
+            clearInterval(newIntervalId);
+            return { ...m, timeLeft: 0, isRunning: false, showWatchNow: true, intervalId: null };
+          }
+        }
+        return m;
+      }));
+    }, 1000);
+
+    setMovies(prev => prev.map((m, i) =>
+      i === index ? { ...m, isRunning: true, showWatchNow: false, intervalId: newIntervalId } : m
+    ));
+  };
+
+  const resetCountdown = (index) => {
+    setMovies(prev => prev.map((m, i) => {
+      if (i === index) {
+        if (m.intervalId) clearInterval(m.intervalId);
+        return { ...m, timeLeft: 10, isRunning: false, showWatchNow: false, intervalId: null };
+      }
+      return m;
+    }));
+  };
+
   return (
-    <div className="app">
-      <h1>🎬 Movie Watchlist</h1>
-      <p className="subtitle">Track movies you want to watch</p>
-
-      {/* Add Movie Card */}
-      <div className="card">
-        <label>Movie Name</label>
-        <input
-          type="text"
-          placeholder="Enter movie name..."
-          value={movieName}
-          onChange={(e) => setMovieName(e.target.value)}
-        />
-
-        <label>Rating</label>
-        <select
-          value={rating}
-          onChange={(e) => setRating(Number(e.target.value))}
-        >
-          {[1, 2, 3, 4, 5].map((r) => (
-            <option key={r} value={r}>
-              {"⭐".repeat(r)} ({r} stars)
-            </option>
-          ))}
-        </select>
-
-        <button className="add-btn" onClick={addMovie}>
-          + Add to Watchlist
-        </button>
-      </div>
-
-      {/* Search */}
-      <div className="search-box">
-        <input
-          type="text"
-          placeholder="Search movies..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-
-      {/* Count & Clear */}
-      <div className="header-row">
-        <span>
-          Movies in Watchlist: <b>{movies.length}</b>
-        </span>
-        {movies.length > 0 && (
-          <button className="clear-btn" onClick={clearAll}>
-            Clear All
-          </button>
-        )}
-      </div>
-
-      {/* Empty states */}
-      {movies.length === 0 && (
-        <p className="empty">Your watchlist is empty. Add your first movie!</p>
-      )}
-
-      {movies.length > 0 && filteredMovies.length === 0 && (
-        <p className="empty">
-          No movies found. Try a different search!
-        </p>
-      )}
-
-      {/* Movie List */}
-      {filteredMovies.map((movie) => (
-        <div className="movie-card" key={movie.id}>
-          <div>
-            <h3>{movie.name}</h3>
-            <p className="stars">{"⭐".repeat(movie.rating)}</p>
-          </div>
-          <button
-            className="delete-btn"
-            onClick={() => deleteMovie(movie.id)}
-          >
-            🗑
-          </button>
+    <div>
+      <h1>Premium Rentals</h1>
+      {movies.map((movie, index) => (
+        <div key={movie.title} style={{ marginBottom: '20px' }}>
+          <h2>{movie.title}</h2>
+          {movie.showWatchNow ? (
+            <button onClick={() => navigate('/watch/' + encodeURIComponent(movie.title))}>
+              Watch Now
+            </button>
+          ) : movie.isRunning ? (
+            <div>
+              <p>Countdown: {movie.timeLeft} seconds</p>
+              <button onClick={() => resetCountdown(index)}>Reset</button>
+            </div>
+          ) : (
+            <button onClick={() => startCountdown(index)}>Start Countdown</button>
+          )}
         </div>
       ))}
     </div>
+  );
+};
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<PremiumRentals />} />
+      <Route path="/watch/:title" element={<NowPlaying />} />
+    </Routes>
   );
 }
 
